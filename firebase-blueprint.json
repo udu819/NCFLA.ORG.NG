@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "AspirantRegistration": {
+      "title": "AspirantRegistration",
+      "description": "Consent-based registration record for a former legislative aspirant or supporting coalition member of NCFLA.",
+      "type": "object",
+      "properties": {
+        "applicantUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the authenticated registrant or secretariat entry marker."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Full legal name of the former aspirant or supporting member."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified contact email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30,
+          "description": "Primary Nigerian or international telephone contact number."
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "State of origin or constituency state (36 states + FCT)."
+        },
+        "geopoliticalZone": {
+          "type": "string",
+          "enum": [
+            "North-Central",
+            "North-East",
+            "North-West",
+            "South-East",
+            "South-South",
+            "South-West"
+          ],
+          "description": "Nigeria geopolitical zone for Zonal Coordinating Committee routing."
+        },
+        "lga": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Local Government Area or Area Council."
+        },
+        "membershipCategory": {
+          "type": "string",
+          "enum": ["primary_aspirant", "supporting_member"],
+          "description": "Primary (former legislative aspirant) or Supporting member category per Section 5."
+        },
+        "legislativeOffice": {
+          "type": "string",
+          "enum": [
+            "Federal House of Representatives",
+            "State House of Assembly",
+            "Senate / National Assembly",
+            "Campaign Coordinator / Associate",
+            "Community / Youth / Women Leader"
+          ],
+          "description": "Legislative office contested in primaries or supporting civic role."
+        },
+        "constituency": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Federal or State Constituency name."
+        },
+        "politicalParty": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Political party under which primaries were contested or current affiliation."
+        },
+        "primaryYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Election cycle / primary year (e.g., 2023, 2019, 2015)."
+        },
+        "verificationSummary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Reasonable description or reference of aspirant status for verification."
+        },
+        "consentAccepted": {
+          "type": "boolean",
+          "description": "Informed consent to voluntary enrollment and NCFLA data protection terms."
+        },
+        "manifestoSubscribed": {
+          "type": "boolean",
+          "description": "Voluntary subscription to NCFLA Founding Manifesto and peaceful engagement rules."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "verified", "rejected", "suspended"],
+          "description": "Administrative verification status managed by NCFLA Secretariat."
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Internal secretariat verification notes."
+        },
+        "verifiedBy": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Email or name of secretariat officer who verified the record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial registration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of most recent update."
+        }
+      },
+      "required": [
+        "applicantUid",
+        "fullName",
+        "email",
+        "phone",
+        "state",
+        "geopoliticalZone",
+        "lga",
+        "membershipCategory",
+        "legislativeOffice",
+        "constituency",
+        "politicalParty",
+        "primaryYear",
+        "verificationSummary",
+        "consentAccepted",
+        "manifestoSubscribed",
+        "status",
+        "adminNotes",
+        "verifiedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Formal inquiry submitted to the NCFLA National Secretariat.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "category": {
+          "type": "string",
+          "enum": ["membership", "media", "chapter", "compliance", "general"]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_review", "resolved"]
+        },
+        "adminReplyNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderUid",
+        "fullName",
+        "email",
+        "phone",
+        "category",
+        "subject",
+        "message",
+        "status",
+        "adminReplyNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Delegated NCFLA National Secretariat administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "roleTitle", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/aspirant_registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/AspirantRegistration" },
+      "description": "Former legislative aspirant and supporting member registrations with PII isolation."
+    },
+    "/contact_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Secretariat contact and media inquiries."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Secretariat admin access records managed by the bootstrapped National Admin."
+    }
+  }
+}

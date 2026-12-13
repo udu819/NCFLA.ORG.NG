@@ -1,0 +1,6 @@
+{
+  "name": "NCFLA — National Coalition of Former Legislative Aspirants",
+  "description": "Official portal of the National Coalition of Former Legislative Aspirants (NCFLA), founded under Hon. (Amb) Dr. Umar Shuaibu Gwarzo for democratic engagement and support of President Bola Ahmed Tinubu's 2027 re-election.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
