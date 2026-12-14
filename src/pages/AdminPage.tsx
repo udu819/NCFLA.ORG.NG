@@ -1157,7 +1157,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   >
                     <option value="Federal House of Representatives">Federal House of Representatives</option>
                     <option value="State House of Assembly">State House of Assembly</option>
-                    <option value="Senate / National Assembly">Senate / National Assembly</option>
                     <option value="Campaign Coordinator / Associate">Campaign Coordinator / Associate</option>
                     <option value="Community / Youth / Women Leader">Community / Youth / Women Leader</option>
                   </select>

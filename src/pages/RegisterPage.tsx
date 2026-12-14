@@ -27,7 +27,6 @@ interface RegisterPageProps {
 const LEGISLATIVE_OFFICES: LegislativeOffice[] = [
   'Federal House of Representatives',
   'State House of Assembly',
-  'Senate / National Assembly',
   'Campaign Coordinator / Associate',
   'Community / Youth / Women Leader',
 ];
@@ -437,7 +436,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ user, authReady }) =
                         Primary Member (Former Aspirant)
                       </p>
                       <p className="text-xs text-[#525B54] mt-1">
-                        Contested House of Representatives, State Assembly, or Senate primaries
+                        Contested House of Representatives or State Assembly primaries
                       </p>
                     </button>
                     <button
