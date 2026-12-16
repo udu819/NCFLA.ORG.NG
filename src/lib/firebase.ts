@@ -1,9 +1,11 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -104,9 +106,54 @@ export async function checkIsAdminUser(user: User | null): Promise<boolean> {
   }
 }
 
+export function isEmbeddedIframe(): boolean {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+export function getAuthErrorCode(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code?: unknown }).code;
+    if (typeof code === 'string') return code;
+  }
+  return '';
+}
+
+export function formatAuthError(error: unknown): string {
+  const code = getAuthErrorCode(error);
+  switch (code) {
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google Sign-In popup window. Allow popups for this site or open the portal in a new tab to sign in.';
+    case 'auth/popup-closed-by-user':
+      return 'The Google Sign-In popup window was closed before login completed. Please try again.';
+    case 'auth/cancelled-popup-request':
+      return 'A previous sign-in popup request was cancelled. Please wait a moment and try again.';
+    case 'auth/unauthorized-domain':
+      return `This domain (${window.location.hostname}) is not authorized for Google Sign-In in Firebase Authentication.`;
+    case 'auth/operation-not-supported-in-this-environment':
+      return 'Popup sign-in is restricted in this embedded view. Please open the portal in a new browser tab to sign in.';
+    case 'auth/network-request-failed':
+      return 'Network error while contacting Google Sign-In. Check your internet connection and try again.';
+    default:
+      return error instanceof Error ? error.message : 'Google Sign-In failed. Please try again.';
+  }
+}
+
 export async function signInWithGoogle(): Promise<User> {
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
+}
+
+export async function signInWithGoogleRedirect(): Promise<void> {
+  await signInWithRedirect(auth, googleProvider);
+}
+
+export async function resolveRedirectSignIn(): Promise<User | null> {
+  const result = await getRedirectResult(auth);
+  return result?.user ?? null;
 }
 
 export async function signOutUser(): Promise<void> {

@@ -5,7 +5,7 @@ import {
   COALITION_INFO,
   getZoneForState,
 } from '../data/manifestoData';
-import { signInWithGoogle, type User } from '../lib/firebase';
+import { formatAuthError, signInWithGoogle, type User } from '../lib/firebase';
 import {
   getOwnRegistration,
   submitOwnRegistration,
@@ -126,7 +126,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ user, authReady }) =
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Google verification failed. Please try again.',
+        text: formatAuthError(err),
       });
     } finally {
       setAuthBusy(false);
@@ -162,7 +162,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ user, authReady }) =
       } catch (err) {
         setFeedback({
           type: 'error',
-          text: err instanceof Error ? err.message : 'Sign-in is required to verify your registration.',
+          text: formatAuthError(err),
         });
         setAuthBusy(false);
         return;

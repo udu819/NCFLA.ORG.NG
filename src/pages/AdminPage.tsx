@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   LogIn,
   LogOut,
   Plus,
@@ -20,7 +22,12 @@ import {
   getZoneForState,
 } from '../data/manifestoData';
 import {
+  formatAuthError,
+  getAuthErrorCode,
+  isEmbeddedIframe,
+  resolveRedirectSignIn,
   signInWithGoogle,
+  signInWithGoogleRedirect,
   signOutUser,
   type User,
 } from '../lib/firebase';
@@ -103,7 +110,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [inquiries, setInquiries] = useState<ContactInquiry[]>([]);
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [popupFailed, setPopupFailed] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const inIframe = useMemo(() => isEmbeddedIframe(), []);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -182,6 +193,47 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    resolveRedirectSignIn().catch((err) => {
+      setAuthError(formatAuthError(err));
+    });
+  }, []);
+
+  const handleGoogleLogin = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    setAuthError(null);
+    setPopupFailed(false);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      const code = getAuthErrorCode(err);
+      setAuthError(formatAuthError(err));
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        setPopupFailed(true);
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleRedirectLogin = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      await signInWithGoogleRedirect();
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+      setAuthBusy(false);
+    }
+  };
 
   const filteredRegistrations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -421,6 +473,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   }
 
   if (!user) {
+    const standaloneAdminUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}/admin` : '/admin';
+
     return (
       <div className="min-h-[75vh] bg-[#FAF9F6] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white border border-stone-200 p-8 space-y-6">
@@ -435,14 +490,58 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               Sign in with your authorized Secretariat Google account to manage registered former legislative aspirants, verify statuses, and review inquiries.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => signInWithGoogle()}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 bg-[#11552B] text-white text-sm font-semibold hover:bg-[#0B391C] transition-colors cursor-pointer"
-          >
-            <LogIn className="w-4 h-4" />
-            <span>Sign in with Google</span>
-          </button>
+
+          {authError && (
+            <div
+              role="alert"
+              className="p-3.5 bg-red-50 border border-red-200 text-red-950 text-xs leading-relaxed flex items-start gap-2.5"
+            >
+              <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+              <span>{authError}</span>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={() => void handleGoogleLogin()}
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 bg-[#11552B] text-white text-sm font-semibold hover:bg-[#0B391C] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>{authBusy ? 'Opening Google Sign-In...' : 'Sign in with Google'}</span>
+            </button>
+
+            {!inIframe && popupFailed && (
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={() => void handleRedirectLogin()}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-stone-300 text-xs font-semibold text-[#141A16] hover:border-[#11552B] hover:text-[#11552B] disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                <span>Continue via Full-Page Redirect</span>
+              </button>
+            )}
+
+            {(inIframe || popupFailed) && (
+              <div className="pt-2 border-t border-stone-200 space-y-2">
+                <p className="text-xs text-[#525B54] leading-relaxed">
+                  {inIframe
+                    ? 'If the Google popup window is blocked inside this embedded preview, open the Admin Portal directly in a dedicated browser tab.'
+                    : 'If popup windows are blocked by your browser settings, you can also open this page in a fresh tab or enable popups for this site.'}
+                </p>
+                <a
+                  href={standaloneAdminUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-stone-300 text-xs font-semibold text-[#141A16] hover:border-[#11552B] hover:text-[#11552B] transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open Admin Portal in New Tab</span>
+                </a>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );

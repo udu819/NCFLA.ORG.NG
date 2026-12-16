@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Phone, Mail, CheckCircle2, AlertCircle, LogIn } from 'lucide-react';
 import { COALITION_INFO, NIGERIA_STATES_BY_ZONE } from '../data/manifestoData';
-import { signInWithGoogle, type User } from '../lib/firebase';
+import { formatAuthError, signInWithGoogle, type User } from '../lib/firebase';
 import { listOwnInquiries, submitContactInquiry } from '../lib/ncflaService';
 import { FIELD_LIMITS, type ContactInquiry, type InquiryCategory } from '../types/ncfla';
 
@@ -59,7 +59,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, authReady }) => 
       } catch (err) {
         setFeedback({
           type: 'error',
-          text: err instanceof Error ? err.message : 'Google Sign-In required to send a verified ticket.',
+          text: formatAuthError(err),
         });
         setAuthBusy(false);
         return;
