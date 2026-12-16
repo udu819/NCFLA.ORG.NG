@@ -38,8 +38,8 @@ export const COALITION_INFO = {
   acronym: 'NCFLA',
   motto: 'Experience · Unity · Service · Democratic Progress',
   documentDate: 'December 2026',
-  phone: '0803 205 7323',
-  phoneHref: 'tel:+2348032057323',
+  phone: '+234 (0) 707 723 8573',
+  phoneHref: 'tel:+2347077238573',
   email: 'contact@ncfla.org.ng',
   emailHref: 'mailto:contact@ncfla.org.ng',
   chairman: {

@@ -29,7 +29,7 @@ async function startServer() {
       acronym: 'NCFLA',
       motto: 'Experience · Unity · Service · Democratic Progress',
       chairman: 'Hon. (Amb) Dr. Umar Shuaibu Gwarzo',
-      phone: '0803 205 7323',
+      phone: '+234 (0) 707 723 8573',
       email: 'contact@ncfla.org.ng',
       documentDate: 'December 2026',
     });

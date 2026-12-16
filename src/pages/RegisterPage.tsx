@@ -27,8 +27,6 @@ interface RegisterPageProps {
 const LEGISLATIVE_OFFICES: LegislativeOffice[] = [
   'Federal House of Representatives',
   'State House of Assembly',
-  'Campaign Coordinator / Associate',
-  'Community / Youth / Women Leader',
 ];
 
 const INITIAL_FORM: RegistrationInput = {
@@ -445,7 +443,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ user, authReady }) =
                         setForm((prev) => ({
                           ...prev,
                           membershipCategory: 'supporting_member',
-                          legislativeOffice: 'Campaign Coordinator / Associate',
+                          legislativeOffice:
+                            prev.legislativeOffice === 'State House of Assembly'
+                              ? 'State House of Assembly'
+                              : 'Federal House of Representatives',
                         }))
                       }
                       className={`p-4 text-left border transition-colors cursor-pointer ${
